@@ -21,3 +21,6 @@ keystore.properties
 *.apk
 *.aab
 /dist/
+
+# Kotlin compiler daemon cache
+.kotlin/

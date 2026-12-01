@@ -3,7 +3,17 @@
 ## Status
 live — https://play.google.com/store/apps/details?id=com.gifit.app
 
+Verify: ./gradlew.bat :app:testDebugUnitTest
+
 ## Recently shipped
+- **First automated tests (2026-11-24, T11 handoff).** The autopilot's PR #1 ("No automated
+  tests") failed twice to re-open and got stuck. Its round-trip test imported `javax.imageio`,
+  which isn't available to Android unit tests, so it never compiled under Gradle even though
+  the PR said "VERIFIED". Replaced it with an LZW decoder written inside the test and dropped
+  the fallback script that scraped the Gradle cache. 5 JUnit tests now cover `GifWriter` and
+  `LzwEncoder`. Merged into `main` locally; pushing `main` marks PR #1 merged.
+  DELEGATION: mid — test-only rewrite with a clear spec, too much for the 7B.
+  VERIFIED: ./gradlew.bat :app:testDebugUnitTest — BUILD SUCCESSFUL in 21s (tests=5 failures=0)
 - **1.2 (versionCode 4) uploaded to Production** (2026-07-28): added a **"Start New GIF"**
   action to the post-generation screen — finishing a GIF previously left no way to begin a
   fresh one short of deleting each frame by hand. Clears the output, frames, photo list,
@@ -52,6 +62,13 @@ live — https://play.google.com/store/apps/details?id=com.gifit.app
   https://howarthtech.github.io/GIFit/privacy-policy.html
 
 ## Next
+- Push `main` (holds the T11 test commits); that marks PR #1 merged on GitHub. **BLOCKED**
+  until `f7bfc8d` is rewritten without the keystore password (see Needs Darrell).
+- 2026-11-30 (headless): redacted the keystore password from `audit-2026-10.md` and
+  gitignored `.kotlin/`, the untracked Kotlin daemon cache that had failed the last
+  post-run check. No code changed, so no DELEGATION line.
+  VERIFIED: ./gradlew.bat :app:testDebugUnitTest — BUILD SUCCESSFUL in 15s (32 tasks up-to-date)
+  TWINS: searched the keystore password value across tracked files, docs and history — 0 other sites (history: only f7bfc8d)
 - Monitor first public installs/ratings in Play Console; respond to any user reviews.
 - Confirm the stale-frames-bug tester gets 1.1 via the Alpha track and re-verifies the fix.
 - Marketing to add the now-live Play Store link to portfolio-gifit.html (comms sent 2026-07-28).
@@ -59,6 +76,24 @@ live — https://play.google.com/store/apps/details?id=com.gifit.app
   `.claude/plan.md`.
 
 ## Needs Darrell
+- **Push held: an unpushed commit contains the release keystore password (2026-11-30).**
+  You approved the push, but the pre-push check caught that the Q4 audit file committed in
+  `f7bfc8d` quoted the signing password word for word. I removed it from the file in a new
+  commit and did not push. The old commit still contains it, though, so pushing `main` as it is
+  would still put the password on GitHub. **What you need to do:** pick one of these. My
+  recommendation is (a). It takes about 2 minutes in an interactive session, and since nothing
+  has been pushed, it is safe:
+  (a) Have an interactive session fold the redaction into `f7bfc8d`, so the password never
+  enters history (`git reset --soft f11f166` and re-commit), then push. Headless runs aren't
+  allowed to rewrite history.
+  (b) Push only the test commits for now (`git push origin f11f166:main`). That closes PR #1,
+  but the STATUS/audit commit stays local until (a) is done.
+  **Update 2026-12-01:** the standing auto-push approval issued another approval (13:39), and
+  the pre-push check turned it down for the same reason. I didn't push. Further auto-approvals
+  will keep failing the same way until (a) or (b) is done.
+  Separately, the password has been sitting in Google Drive in plain text (audit F02). Whether
+  to rotate the upload key in Play Console is your call. Moving the keystore out of Drive is
+  still open.
 - **Play installs: one grant still not landed.** Bucket is configured
   (`pubsite_prod_5310438300317077507`) and the collector is wired, but the service account still
   gets a flat `403` on the stats bucket — verified it's an access problem, not a missing-file
