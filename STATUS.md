@@ -62,13 +62,14 @@ Verify: ./gradlew.bat :app:testDebugUnitTest
   https://howarthtech.github.io/GIFit/privacy-policy.html
 
 ## Next
-- Push `main` (holds the T11 test commits); that marks PR #1 merged on GitHub. **BLOCKED**
-  until `f7bfc8d` is rewritten without the keystore password (see Needs Darrell).
-- 2026-11-30 (headless): redacted the keystore password from `audit-2026-10.md` and
-  gitignored `.kotlin/`, the untracked Kotlin daemon cache that had failed the last
-  post-run check. No code changed, so no DELEGATION line.
-  VERIFIED: ./gradlew.bat :app:testDebugUnitTest — BUILD SUCCESSFUL in 15s (32 tasks up-to-date)
-  TWINS: searched the keystore password value across tracked files, docs and history — 0 other sites (history: only f7bfc8d)
+- Push `main` (`dd548b9`, holds the T11 tests); that marks PR #1 merged on GitHub. The
+  keystore-password blocker is **resolved**: the unpushed work was squashed into `dd548b9`
+  with the password already redacted, and the pre-push judge said VERIFIED (2026-12-01 14:39).
+  **Now blocked only on the runner's GitHub SSH key** (see Needs Darrell).
+- 2026-12-01 (headless): approval 14:22 acknowledged. The runner's push failed with
+  `Permission denied (publickey)`, and I reproduced that with `ssh -T git@github.com`.
+  Headless rules forbid `git push`, so I did not retry it. No code changed.
+  VERIFIED: ./gradlew.bat :app:testDebugUnitTest — BUILD SUCCESSFUL in 1s
 - Monitor first public installs/ratings in Play Console; respond to any user reviews.
 - Confirm the stale-frames-bug tester gets 1.1 via the Alpha track and re-verifies the fix.
 - Marketing to add the now-live Play Store link to portfolio-gifit.html (comms sent 2026-07-28).
@@ -76,21 +77,16 @@ Verify: ./gradlew.bat :app:testDebugUnitTest
   `.claude/plan.md`.
 
 ## Needs Darrell
-- **Push held: an unpushed commit contains the release keystore password (2026-11-30).**
-  You approved the push, but the pre-push check caught that the Q4 audit file committed in
-  `f7bfc8d` quoted the signing password word for word. I removed it from the file in a new
-  commit and did not push. The old commit still contains it, though, so pushing `main` as it is
-  would still put the password on GitHub. **What you need to do:** pick one of these. My
-  recommendation is (a). It takes about 2 minutes in an interactive session, and since nothing
-  has been pushed, it is safe:
-  (a) Have an interactive session fold the redaction into `f7bfc8d`, so the password never
-  enters history (`git reset --soft f11f166` and re-commit), then push. Headless runs aren't
-  allowed to rewrite history.
-  (b) Push only the test commits for now (`git push origin f11f166:main`). That closes PR #1,
-  but the STATUS/audit commit stays local until (a) is done.
-  **Update 2026-12-01:** the standing auto-push approval issued another approval (13:39), and
-  the pre-push check turned it down for the same reason. I didn't push. Further auto-approvals
-  will keep failing the same way until (a) or (b) is done.
+- **Push approved and checked, but the automatic push can't sign in to GitHub (2026-12-01).**
+  The password problem is fixed, since the work was squashed into one clean commit, and the
+  pre-push check passed. The runner's push still failed because GitHub rejected this PC's SSH
+  key (`Permission denied (publickey)`). **What you need to do:** push it yourself once, which
+  takes about 1 minute: open a terminal in the GIFit folder and run `git push origin main`.
+  Fetching over HTTPS with the `gh` login works, so `git push https://github.com/howarthTech/GIFit.git main`
+  should work too if SSH fails for you. I've also asked Ops to fix the runner's SSH key so
+  later auto-pushes go through.
+  The pre-squash originals are kept locally on `backup/pre-squash-2026-12-01`. Don't push that
+  branch, because it still contains the password.
   Separately, the password has been sitting in Google Drive in plain text (audit F02). Whether
   to rotate the upload key in Play Console is your call. Moving the keystore out of Drive is
   still open.
