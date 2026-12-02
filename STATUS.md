@@ -6,6 +6,19 @@ live — https://play.google.com/store/apps/details?id=com.gifit.app
 Verify: ./gradlew.bat :app:testDebugUnitTest
 
 ## Recently shipped
+- **Product stats + finance tracker check (2026-12-02, T20 handoff).** Added
+  `scripts/product-stats.py`. It reads the Play Console stats exports (read-only, counts only)
+  and rewrites `_Company\status\product-stats\GIFit.json`. First real run: 109 active installs,
+  106 installs in the last 30 days, and a 5.0 Play rating. A Windows scheduled task
+  ("HTS GIFit product-stats", Mondays 07:05) re-runs it every week. To run it by hand:
+  `py -3.11 scripts/product-stats.py`. Play bucket access works now, so the old 403 item is closed.
+  Finance tracker (`play-apps-tracker.xlsx`): **no GIFit rows were added, on purpose.** GIFit is
+  free, with no ads, purchases or backend, so it has no income and no costs of its own. Its only
+  cost is the $25 Play developer fee. That fee is account-wide, already a line in
+  `shared-costs.xlsx` (key `play`), and has no amount or date recorded. The "tracker empty"
+  gap will stay until that fee is booked (see Needs Darrell).
+  DELEGATION: mid — new single script with a precise spec, modeled on LazrChess's script.
+  VERIFIED: ./gradlew.bat :app:testDebugUnitTest — BUILD SUCCESSFUL in 13s
 - **First automated tests (2026-11-24, T11 handoff).** The autopilot's PR #1 ("No automated
   tests") failed twice to re-open and got stuck. Its round-trip test imported `javax.imageio`,
   which isn't available to Android unit tests, so it never compiled under Gradle even though
@@ -90,19 +103,12 @@ Verify: ./gradlew.bat :app:testDebugUnitTest
   Separately, the password has been sitting in Google Drive in plain text (audit F02). Whether
   to rotate the upload key in Play Console is your call. Moving the keystore out of Drive is
   still open.
-- **Play installs: one grant still not landed.** Bucket is configured
-  (`pubsite_prod_5310438300317077507`) and the collector is wired, but the service account still
-  gets a flat `403` on the stats bucket — verified it's an access problem, not a missing-file
-  one (an `objects.list` also 403s; with access-but-no-files that returns an empty 200).
-  Most likely cause: the Play Console permission was granted **at app level rather than account
-  level** — only the **Account permissions** tab's *"View app information and download bulk
-  reports"* produces bucket access. Worth re-opening Play Console → Users and permissions →
-  `hts-analytics-collector@howarth-tech-solutions.iam.gserviceaccount.com` and confirming it's
-  set on the account, not just GIFit. If it already is, it may simply be propagation (can take
-  up to ~24h) — the collector retries every cycle on its own and will start reporting with no
-  further action. Details: `_Company\docs\10-analytics-collector.md` § "Play installs source".
-  Separately, exports lag ~2 days after launch, so `installs` may stay declared-missing briefly
-  even once access works. No code change pending — GIFit writes an honest row meanwhile.
+- **Did HTS pay the $25 Google Play developer fee, and when? (2026-12-02)** GIFit makes no money
+  and has no costs of its own, so the only real number for its finance tracker is that one-time
+  fee. It's listed in the shared costs sheet with no amount or date. **What you need to do:**
+  tell Finance the date and amount, or that you paid it personally (about 1 minute). Finance then
+  books it on the shared line, and the "tracker empty" note on the scorecard goes away.
+  (The Play installs access problem from before is fixed. Stats now read fine.)
 
 ## Notes
 - No backend, no network permissions, no analytics/ads SDKs — nothing to configure server-side.
